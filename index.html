@@ -505,8 +505,8 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
   const SNACK_TIMES = [['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening']];
   const ROUTES = [['oral', 'Oral (pill)'], ['injection', 'Injection']];
 
-  /* ---------- sample participant data (BRX-014, Linda) ---------- */
-  // days and med are the signed-in participant's (pdays and pmeds below hold everyone's); they start as Linda's.
+  /* ---------- sample participant data (BRX-014) ---------- */
+  // days and med are the signed-in participant's (pdays and pmeds below hold everyone's); they start as BRX-014's.
   let days = {};
   const KIND_ORDER = { breakfast: 0, lunch: 1, dinner: 2, snack: 3 };
   const byKind = (a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.id - b.id;
@@ -646,7 +646,7 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
       confirm: null, // which two-step button is asking ("restore-BRX-009", "remove-admin2")
       admins: [{ user: 'staff', first: 'Sam', last: 'Today', me: true }, { user: 'admin1', first: 'Alex', last: 'Today' }, { user: 'admin2', first: 'Jordan', last: 'Yesterday' }, { user: 'coordinator1', first: 'Sam', last: 'Never' }] } };
   const dayData = t => days[t] || (days[t] = blankDay());
-  let SIGNED = null; // the participant signed in on the participant screens (Linda until someone signs in as another sample participant)
+  let SIGNED = null; // the participant signed in on the participant screens (BRX-014 until someone signs in as another sample participant)
   /** Shows the participant screens for p: signing in as them, or an admin's View as participant. */
   function showAs(p) {
     ME = p; days = pdays[p.id]; med = pmeds[p.id]; syncMe();
@@ -726,7 +726,7 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
         <ul>
           <li><strong>What you enter:</strong> meals and snacks, protein, fruits and vegetables, drinks, side effects, activity, weight, and medication doses.</li>
           <li><strong>Lesson viewing:</strong> when you open a lesson, how much of the video you watch, and whether you open the survey link.</li>
-          <li><strong>Your account:</strong> your study ID, first name, and password (stored scrambled, so no one can read it).</li>
+          <li><strong>Your account:</strong> your study ID and password (stored scrambled, so no one can read it).</li>
           <li><strong>Your time zone:</strong> your phone or computer reports its time zone so your days match your own clock. It is saved with your account, and changes to it are recorded.</li>
           <li><strong>Sign-in records:</strong> when you sign in and out. Failed sign-ins are recorded too, with the study ID that was typed (only if it looks like a study ID, so a password typed in the wrong box is never kept).</li>
           <li><strong>Your network address (IP address):</strong> the website does not keep it. To slow down people guessing passwords, it briefly keeps a scrambled form of it (one-way hashed, so it cannot be turned back into the address) for up to a day, then deletes it.</li>
@@ -809,7 +809,7 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
     return `<header class="hello">
       <div class="hello-top"><div><p class="date">${fmt(TODAY, { weekday: 'long', month: 'long', day: 'numeric' })}</p><h1>${title}</h1></div><span class="tag sample">Sample data</span></div>
       ${dash ? `<div class="study">
-        <p style="margin:0">${greeting()}, ${esc(ME.first)}.</p>
+        <p style="margin:0">${greeting()}.</p>
         <div class="study-row"><strong>Week ${NOW_WEEK} of 14</strong><span class="muted" style="font-size:1rem">Day ${dayNum(TODAY)}</span></div>
         <div class="weeks" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<span class="${i + 1 < NOW_WEEK ? 'done' : i + 1 === NOW_WEEK ? 'now' : ''}"></span>`).join('')}</div>
       </div>` : ''}</header>`;
@@ -1261,14 +1261,13 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
   const ACT_KEYS = ['aerobics_class', 'brisk_walking', 'bicycling', 'dancing', 'elliptical', 'hiit', 'pickleball', 'running', 'sport', 'lap_swimming', 'water_aerobics', 'weight_lifting', 'yoga_pilates', 'other'];
   const actKey = a => ACT_KEYS[ACTS.indexOf(a)] ?? a;
 
-  const firsts = ['Linda', 'Robert', 'Carol', 'James', 'Denise', 'Michael', 'Patricia', 'Thomas', 'Angela', 'Gary', 'Sharon', 'Frank', 'Teresa', 'Paul', 'Helen'];
-  // Start offsets in days from Linda's start (BRX-001 to BRX-013 are in weeks 1 to 4, not started, or finished; BRX-011 and
-  // BRX-012 are past the 15 weeks of access, so it has ended). BRX-015 (Helen) finished week 14 last week: she is in the view-only week.
+  // Start offsets in days from BRX-014's start (BRX-001 to BRX-013 are in weeks 1 to 4, not started, or finished; BRX-011 and
+  // BRX-012 are past the 15 weeks of access, so it has ended). BRX-015 finished week 14 last week, so it is in the view-only week.
   const OFFS = [0, 7, 14, 28, 0, 21, -7, 35, 14, -14, 21, -70, -77, 42, -63], AGO = [0, 1, 0, null, 4, 0, 2, null, 0, 6, 1, 3, 9, null, 0];
   const BASES = [80, 140, 60, 120, 200, 95, 30, 150, 110, 70, 260, 90, 130, 100, 90];
   const pdays = {}, pmeds = {};
-  // Linda's entry is ME itself, so her record and her screens share one start date and baseline.
-  const PEOPLE = firsts.map((first, i) => Object.assign(i === 0 ? ME : {}, { id: `BRX-${String(i === 0 ? 14 : i === 14 ? 15 : i).padStart(3, '0')}`, first, start: START0 + OFFS[i] * DAY, baseline: BASES[i], ago: AGO[i] }));
+  // BRX-014's entry is ME itself, so its record and its screens share one start date and baseline.
+  const PEOPLE = OFFS.map((_, i) => Object.assign(i === 0 ? ME : {}, { id: `BRX-${String(i === 0 ? 14 : i === 14 ? 15 : i).padStart(3, '0')}`, start: START0 + OFFS[i] * DAY, baseline: BASES[i], ago: AGO[i] }));
   // Every sample participant gets a full, consistent history, so the table, the record, and the downloads agree.
   PEOPLE.forEach(p => {
     if (p.id === 'BRX-014') { pdays[p.id] = days; pmeds[p.id] = med; return; }
@@ -1464,7 +1463,7 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
       ${askButton(`restore-${p.id}`, 'Restore access', `Let ${p.id} sign in again?`, 'Restore access', 'restore', p.id)}</div>` : ''}
     ${access.phase === 'ended' ? `<p class="banner bad" role="status" data-k="access-alert">${closedOn ? `${accessText} Their password was replaced with one nobody knows on ${closedOn}, so they can't sign in.` : `${accessText} They can't sign in.`} All their data is kept and stays in every download. To restore access, lengthen their access in Change settings so it ends later${closedOn ? ', then set a new password (Reset password) and give it to them' : ''}.</p>`
       : access.needsPassword ? `<p class="banner bad" role="status" data-k="access-alert">Access ended automatically on ${closedOn}, which replaced their password. ${accessText} Set a new password (Reset password) and give it to them so they can sign in.</p>` : ''}
-    <section class="group pad"><div class="record-head"><h2>${p.id}</h2><span>First name: <strong>${esc(p.first)}</strong></span><span>Week: <strong>${wk}</strong></span><span>Start: <strong>${fmt(p.start, { month: 'short', day: 'numeric', year: 'numeric' })}</strong></span><span>Starting goal for physical activity: usual <strong>${p.baseline}</strong> min/week before the program, so the week 1 aerobic goal is ${mvpaGoal(p.baseline, 1)}</span><span>Last active: <strong>${last ? fmt(last, { month: 'short', day: 'numeric', year: 'numeric' }) : 'never'}</strong></span><span>Time zone: <strong>America/New York</strong></span>
+    <section class="group pad"><div class="record-head"><h2>${p.id}</h2><span>Week: <strong>${wk}</strong></span><span>Start: <strong>${fmt(p.start, { month: 'short', day: 'numeric', year: 'numeric' })}</strong></span><span>Starting goal for physical activity: usual <strong>${p.baseline}</strong> min/week before the program, so the week 1 aerobic goal is ${mvpaGoal(p.baseline, 1)}</span><span>Last active: <strong>${last ? fmt(last, { month: 'short', day: 'numeric', year: 'numeric' }) : 'never'}</strong></span><span>Time zone: <strong>America/New York</strong></span>
       <span data-k="rec-access">Access: <strong>${access.phase === 'ended' ? 'ended after' : 'through'} ${fmtD(access.lastDay)}</strong> (${accessWeeks(p)} weeks${p.accessOwn === null ? ', study setting' : ''}${access.phase === 'view-only' ? ', view-only now' : ''})</span></div>
       ${wk !== 'NS' ? `<div class="btn-row"><span class="muted" style="font-size:.95rem">Printable summaries to give ${p.id}:</span>${[...months.map(m => [String(m), `Month ${m}`]), ['program', wk === 'C' ? 'Whole program' : 'Whole program so far']].map(([k, l]) => `<button class="btn small ghost" data-act="print-sum" data-v="${k}" data-k="ps-${k}">${l}</button>`).join('')}</div>` : ''}
       ${access.phase !== 'ended' && !p.ended ? `<div class="btn-row"><button class="btn small" data-k="rec-view" data-act="impersonate" data-v="${p.id}">View as participant</button><span class="muted" style="font-size:.95rem">See their screens exactly as they do, read-only.</span></div>` : ''}
@@ -1484,9 +1483,8 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
     : `<p class="note">This participant starts on ${fmt(p.start, { month: 'short', day: 'numeric', year: 'numeric' })}. Their data appears here from then.</p>`}
     <section class="group pad" style="gap:10px"><h2 style="font-size:1.2rem">Lessons</h2>
       <p><strong>Lessons:</strong> ${(plessons[p.id] || []).length ? plessons[p.id].map(l => `Lesson ${l.lesson}: ${l.pct}% watched${l.survey ? ', survey clicked' : ''}`).join('; ') : '<span class="muted">none opened yet</span>'}</p></section>
-    <details class="group pad" ${S.admin.openPanel === 'settings' ? 'open' : ''}><summary style="cursor:pointer;font-weight:700">Change settings (name, start date, starting goal, access length)</summary>
+    <details class="group pad" ${S.admin.openPanel === 'settings' ? 'open' : ''}><summary style="cursor:pointer;font-weight:700">Change settings (start date, starting goal, access length)</summary>
       <form id="settings-form" novalidate style="display:grid;gap:16px;margin-top:12px"><div class="form-grid">
-        ${f('st-first', 'First name', 'text', p.first)}
         ${f('st-weeks', 'Access length in weeks (blank = study setting)', 'number', p.accessOwn ?? '', `Blank uses the study setting${p.accessOwn === null ? ` (${accessWeeks(p)} weeks)` : ''}. ${ACCESS_WEEKS.min} to ${ACCESS_WEEKS.max}, counted from the start date; weeks past 14 are view-only. ${accessText}`)}
         ${f('st-start', 'Program start date', 'date', iso(p.start), 'A Monday. Moving it shifts week numbers, goals, and the edit window. Entries that end up outside the new 14 weeks stay saved but leave the reports until it moves back.')}
         ${f('st-base', 'Starting goal for physical activity (usual minutes a week before the program)', 'number', p.baseline, `Their usual aerobic (MVPA) minutes per week before the program. Under 100 starts at a 100 minute goal; 100 or more starts at 125. ${TODAY >= p.start + 7 * DAY ? "Locked: week 1 is over, and past weeks' aerobic goals were set from it." : 'Can be changed until week 1 ends.'}`)}
@@ -1523,7 +1521,7 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
       <div class="btn-row no-print">${choices.map(([k, l]) => `<button class="btn small ${period === k ? '' : 'ghost'}" data-act="print-sum" data-v="${k}" data-k="sp-${k}" ${period === k ? 'aria-current="page"' : ''}>${l}</button>`).join('')}
         <button class="btn small" data-act="print" data-k="print">Print or save as PDF</button></div>
       <article class="card printable" style="gap:16px">
-        <h1 style="font-size:1.7rem">${esc(p.first)}'s Boost Rx summary</h1>
+        <h1 style="font-size:1.7rem">Your Boost Rx summary</h1>
         <p class="muted" style="margin:0">${period === 'program' ? `Weeks 1 to ${weeks[weeks.length - 1]}${soFar ? ' (so far)' : ''}` : `Month ${period}: weeks ${weeks[0]} to ${weeks[weeks.length - 1]}`}, ${fmt(first, { month: 'long', day: 'numeric' })} to ${fmt(last, { month: 'long', day: 'numeric', year: 'numeric' })}</p>
         <p class="muted" style="margin:0;font-size:.9rem">Study ID ${p.id}. Printed ${fmt(TODAY, { month: 'long', day: 'numeric', year: 'numeric' })}.${p.ended ? ` Access ended ${fmt(p.ended, { month: 'long', day: 'numeric' })}.` : ''}</p>
         <section style="display:grid;gap:8px"><h2 style="font-size:1.2rem">How it went</h2>
@@ -1542,7 +1540,7 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
     const f = (id, label, type = 'text', small = '', val = '') => (val = type === 'password' ? '' : S.admin.addDraft?.[id] ?? val, `<div class="field"><label for="${id}">${label}</label><input class="input ${e[id] ? 'err' : ''}" id="${id}" data-k="${id}" type="${type}" value="${esc(val)}" ${e[id] ? `aria-describedby="${id}-e" aria-invalid="true"` : ''}>${e[id] ? `<span class="err-msg" id="${id}-e">${e[id]}</span>` : small ? `<small>${small}</small>` : ''}</div>`);
     return `<section class="group pad" style="max-width:820px"><h2>Add a participant</h2>
       <form id="add-form" novalidate style="display:grid;gap:18px"><div class="form-grid">
-        ${f('np-id', 'Study ID (also their username)', 'text', 'For example BRX-014', `BRX-0${16 + S.admin.added.length}`)}${f('np-first', 'First name', 'text', 'Used to greet them on the website')}
+        ${f('np-id', 'Study ID (also their username)', 'text', 'For example BRX-014', `BRX-0${16 + S.admin.added.length}`)}
         ${f('np-pw', 'Password', 'password', 'At least 10 characters. Write it on their sign-in card.')}${f('np-pw2', 'Confirm password', 'password')}
         ${f('np-start', 'Program start date', 'date', 'A Monday: day 1 of their 14 weeks. Can be changed later.', iso(mondayOf(TODAY) + 7 * DAY))}
         ${f('np-base', 'Starting goal for physical activity (usual minutes a week before the program)', 'number', "Enter their usual aerobic (MVPA) minutes per week before the program, in whole minutes (0 if none). Under 100 starts at a 100 minute goal; 100 or more starts at 125. Can't be changed after week 1.")}
@@ -1785,14 +1783,14 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
     const dosesOf = p => { const ds = progDates(p), a = ds.length ? iso(ds[0]) : '', b = ds.length ? iso(ds[ds.length - 1]) : ''; return (pmeds[p.id]?.doses || []).filter(d => ds.length && d.date >= a && d.date <= b); };
     const wkOf = (p, t) => Math.floor((t - p.start) / DAY / 7) + 1;
     const participants = { title: 'Participants', desc: 'One row per participant.', cols: [
-      ['study_id', 'text', "Study ID (also the participant's username)"], ['first_name', 'text', 'First name, as entered by an admin'], ['start_date', 'date', 'Program day 1'],
+      ['study_id', 'text', "Study ID (also the participant's username)"], ['start_date', 'date', 'Program day 1'],
       ['end_date', 'date', 'Last program day (day 98). Access ends the next day.'], ['current_week', 'text', 'Program week today', 'NS = not started, 1 to 14, C = complete'],
       ['baseline_mvpa_min', 'number', 'Self-reported average weekly MVPA minutes before the program'], ['starting_mvpa_goal', 'number', 'Weeks 1-2 MVPA goal: 100 if baseline under 100, otherwise 125'],
       ['days_logged', 'number', `Program days logged so far (a logged day has ${LOGGED_DAY})`], ['days_with_any_entry', 'number', 'Program days with any entry at all so far (side effects alone count here)'], ['last_logged', 'date', "Most recent program day with any entry (the day the entry is for, in the participant's own time zone). Blank = nothing logged."],
       ['access_ended', 'date', 'Date an admin ended access early (for example, withdrew). Blank = access not ended. Every tab stops at this day.'], ['access_end_reason', 'text', 'Reason the admin entered when ending access'],
       ['access_weeks', 'number', 'Weeks of access from the start date: the 14-week program, then view-only weeks (nothing can be entered)'], ['access_weeks_own', 'flag', '1 = this participant has their own access length; 0 = they use the study setting'],
       ['access_last_day', 'date', 'Last day they can sign in (access ends at midnight after it, in their time zone)'], ['password_replaced', 'date', 'Date the daily job closed the account after access ended (their password was replaced). Blank = not closed.'], ['time_zone', 'text', "Time zone of the participant's device (their days follow it), as last reported", 'IANA name, for example America/New_York']],
-      rows: ps.map(p => { const l = lastLogged(p); return { study_id: p.id, first_name: p.first, start_date: iso(p.start), end_date: iso(p.start + 97 * DAY), current_week: String(pWeek(p)), baseline_mvpa_min: p.baseline, starting_mvpa_goal: mvpaGoal(p.baseline, 1), days_logged: progDates(p).filter(t => isLogged(pdays[p.id]?.[t])).length,
+      rows: ps.map(p => { const l = lastLogged(p); return { study_id: p.id, start_date: iso(p.start), end_date: iso(p.start + 97 * DAY), current_week: String(pWeek(p)), baseline_mvpa_min: p.baseline, starting_mvpa_goal: mvpaGoal(p.baseline, 1), days_logged: progDates(p).filter(t => isLogged(pdays[p.id]?.[t])).length,
         days_with_any_entry: progDates(p).filter(t => hasAnyEntry(pdays[p.id]?.[t])).length, last_logged: l && l <= asOf(p) ? iso(l) : null,
         access_ended: p.ended ? iso(p.ended) : null, access_end_reason: p.reason || null,
         access_weeks: accessWeeks(p), access_weeks_own: fl(p.accessOwn !== null), access_last_day: iso(accessLastDay(p)), password_replaced: p.closedAt !== null ? iso(p.closedAt) : null, time_zone: p.tz || 'America/New_York' }; }) };
@@ -2136,7 +2134,6 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
       // Same as updateParticipantSettings: a changed start must be a likely Monday (entries it leaves outside the 14 weeks
       // stay saved but drop out of the reports, and staff are told), and the baseline can't change after week 1 (the goals for past weeks were set from it).
       const p = all().find(x => x.id === S.admin.pid), g = id => $('#' + id).value.trim(), err = {};
-      if (!g('st-first')) err['st-first'] = 'Enter a first name.';
       // Only a changed start is checked: saved demo data moves by whole days to stay current, so a start date kept from
       // an earlier day may not be a Monday any more, and saving the name alone shouldn't be refused for it.
       const start = Date.parse(g('st-start')), startChanged = start !== p.start;
@@ -2152,8 +2149,8 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
       if (wRaw !== '' && !(/^\d{1,3}$/.test(wRaw) && own >= ACCESS_WEEKS.min && own <= ACCESS_WEEKS.max)) err['st-weeks'] = `Enter whole weeks from ${ACCESS_WEEKS.min} to ${ACCESS_WEEKS.max}.`;
       S.admin.openPanel = 'settings';
       if (Object.keys(err).length) { S.admin.err = err; render(); $('#' + Object.keys(err)[0])?.focus(); return; }
-      const changed = startChanged || g('st-first') !== p.first || +g('st-base') !== p.baseline || own !== p.accessOwn;
-      p.first = g('st-first'); p.baseline = +g('st-base'); p.start = start; p.accessOwn = own; S.admin.err = {}; S.admin.pweek = null;
+      const changed = startChanged || +g('st-base') !== p.baseline || own !== p.accessOwn;
+      p.baseline = +g('st-base'); p.start = start; p.accessOwn = own; S.admin.err = {}; S.admin.pweek = null;
       if (p === ME && startChanged) showAs(ME);
       const outside = n === 0 ? '' : ` ${n} logged ${n === 1 ? 'entry is' : 'entries are'} now outside the 14 weeks, so ${n === 1 ? "it won't" : "they won't"} show in reports. Nothing was deleted: moving the start date back brings ${n === 1 ? 'it' : 'them'} back.`;
       const note = accessNote(accessStatus(p)); closeEndedAccess(); // the daily job closes an account whose access has now ended
@@ -2208,7 +2205,7 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
     }
     if (e.target.id === 'add-form') {
       const g = id => $('#' + id).value.trim(), err = {}, id = g('np-id').toUpperCase();
-      S.admin.addDraft = Object.fromEntries(['np-id', 'np-first', 'np-start', 'np-base'].map(k => [k, g(k)]));
+      S.admin.addDraft = Object.fromEntries(['np-id', 'np-start', 'np-base'].map(k => [k, g(k)]));
       // Every check at once, so all the problems show on the first try (in form order, so focus goes to the first one).
       if (!/^[A-Z]{2,5}-\d{3,4}$/.test(id)) err['np-id'] = 'Use a study ID like BRX-014.';
       else {
@@ -2216,7 +2213,6 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
         const [pre, num] = id.split('-'), same = all().find(p => { const [a, n] = p.id.split('-'); return a === pre && +n === +num; });
         if (same) err['np-id'] = same.id === id ? 'That study ID already exists.' : `That is the same as ${same.id}, which already exists.`;
       }
-      if (!g('np-first')) err['np-first'] = 'Enter a first name.';
       if ($('#np-pw').value.length < 10) err['np-pw'] = 'Use at least 10 characters.';
       if ($('#np-pw').value !== $('#np-pw2').value) err['np-pw2'] = 'The two passwords do not match.';
       const start = Date.parse(g('np-start')), se = startShapeErr(g('np-start')) ?? unlikelyStart(start);
@@ -2224,7 +2220,7 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
       const be = baselineErr(g('np-base'));
       if (be) err['np-base'] = be;
       if (Object.keys(err).length) { S.admin.err = err; render(); $('#' + Object.keys(err)[0])?.focus(); return; }
-      S.admin.added.push({ id, first: g('np-first'), start, baseline: +g('np-base'), ago: null, hasEmail: false, ended: null, reason: null, accessOwn: null, closedAt: null, needsPw: false }); pdays[id] = {}; pmeds[id] = { doses: [] }; plessons[id] = []; pmsgs[id] = [];
+      S.admin.added.push({ id, start, baseline: +g('np-base'), ago: null, hasEmail: false, ended: null, reason: null, accessOwn: null, closedAt: null, needsPw: false }); pdays[id] = {}; pmeds[id] = { doses: [] }; plessons[id] = []; pmsgs[id] = [];
       S.admin.err = {}; S.admin.addDraft = null; S.admin.view = 'record'; S.admin.pid = id; S.admin.pweek = null; S.admin.justAdded = id; render(); scrollTo(0, 0);
     }
   });
@@ -2235,7 +2231,7 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
   // signed in). The audit log is sample rows made from the saved records, since the demo's actions don't add to it.
   // The sample data is made from today's date on every visit, so saved dates move forward by the whole days since they
   // were saved (the saving day is kept with them): someone in week 6 on the day it was saved is in week 6 again today.
-  const PERSON_KEYS = ['id', 'first', 'start', 'baseline', 'ago', 'hasEmail', 'ended', 'reason', 'accessOwn', 'closedAt', 'needsPw'];
+  const PERSON_KEYS = ['id', 'start', 'baseline', 'ago', 'hasEmail', 'ended', 'reason', 'accessOwn', 'closedAt', 'needsPw'];
   const FILE_KINDS = ['video', 'captions', 'handout'];
   // A stored file keeps its path; a built-in sample only notes that it is still there (it is made again on every visit).
   const fileRef = f => !f ? null : f.path ? { name: f.name, bytes: f.bytes, path: f.path } : SAMPLE_URLS.has(f.url) ? { name: f.name, sample: true } : null;
@@ -2256,7 +2252,7 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
   const MEAL_SPEC = { id: isNum, kind: oneOf(Object.keys(KIND_ORDER)), protein: orNull(isNum), hunger: oneOf(['Yes', 'No', null]), reason: oneOf([...REASONS, null]), other: isStr(), time: oneOf([...SNACK_TIMES.map(t => t[0]), null]) };
   const DAY_SPEC = { meals: arrOf(fits(MEAL_SPEC)), fv: orNull(isNum), bev: orNull(isNum), sym: s => isObj(s) && Object.entries(s).every(([k, v]) => SYMPTOMS.some(x => x[0] === k) && (v === null || isNum(v))),
     none: isBool, ex: oneOf([true, false, null]), mins: isNum, acts: arrOf(oneOf(ACTS)), actOther: isStr(), strength: oneOf([...STRENGTH.map(s => s[0]), null]), weight: orNull(isNum) };
-  const PERSON_SPEC = { id: x => typeof x === 'string' && /^[A-Z]{2,5}-\d{3,4}$/.test(x), first: isStr(100), start: isNum, baseline: isNum, ago: orNull(isNum), hasEmail: isBool, ended: orNull(isNum), reason: orNull(isStr()), accessOwn: orNull(isNum), closedAt: orNull(isNum), needsPw: isBool };
+  const PERSON_SPEC = { id: x => typeof x === 'string' && /^[A-Z]{2,5}-\d{3,4}$/.test(x), start: isNum, baseline: isNum, ago: orNull(isNum), hasEmail: isBool, ended: orNull(isNum), reason: orNull(isStr()), accessOwn: orNull(isNum), closedAt: orNull(isNum), needsPw: isBool };
   const DOSE_SPEC = { date: x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && !Number.isNaN(Date.parse(x)), time: x => typeof x === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x), dose: isStr(100), route: oneOf(ROUTES.map(r => r[0])), rxChanged: isBool, rxDetails: isStr() };
   const VIEW_SPEC = { lesson: x => Number.isInteger(x) && x >= 1 && x <= 14, lid: x => x === undefined || Number.isInteger(x), first: isNum, count: isNum, pct: isNum, survey: orNull(isNum) };
   const MSG_SPEC = { at: isNum, kind: isStr(40), period: x => x === null || isNum(x) || isStr(40)(x), status: isStr(40), detail: orNull(isStr()) };
