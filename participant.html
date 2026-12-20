@@ -481,7 +481,7 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
   const editable = t => inProgram() && t >= EDIT_FROM && t <= TODAY;
   // Access length (accessPhase in web/src/lib/program.ts, web/src/lib/access.ts): the study setting (Admin > Access length)
   // or a participant's own. Weeks past 14 are view-only (everything can be looked at, nothing added or changed); then access ends.
-  const ACCESS_WEEKS = { default: 15, min: 14, max: 52 };
+  const ACCESS_WEEKS = { default: 15, min: 15, max: 52 };
   const STUDY = { accessWeeks: ACCESS_WEEKS.default };
   const accessWeeks = p => p.accessOwn ?? STUDY.accessWeeks;
   const accessEnd = (p, weeks = accessWeeks(p)) => p.start + weeks * 7 * DAY; // the first day they can no longer sign in
@@ -734,7 +734,7 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
         </ul>
 
         <h2>Who can see it</h2>
-        <p>Only the Boost Rx study team at Brown University Health, for the research study you agreed to. Your information is never sold and never used for advertising.</p>
+        <p>Only the Boost Rx study team at Brown University Health, for the research study you agreed to. The companies that host the website and its database store your information for the study under agreements with Brown University Health, and may not use it for anything else. Your information is never sold and never used for advertising.</p>
 
         <h2>Cookies and storage on your device</h2>
         <ul>
@@ -742,10 +742,10 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
           <li><strong>A small note on your device</strong> about which goal celebrations you&#39;ve seen, so they don&#39;t pop up twice. It stays on your device, is never sent to anyone, and is cleared when you sign out.</li>
           <li><strong>Study staff</strong> have their own sign-in cookie, which lasts up to 8 hours and ends after 30 minutes without activity.</li>
         </ul>
-        <p>That is all. The website has <strong>no advertising, analytics, or tracking cookies</strong>, and nothing on it comes from outside companies (even the lettering and lesson videos come from the Boost Rx website itself). Because these cookies are needed for signing in, there is nothing to turn on or off. If your browser blocks all cookies, you won&#39;t be able to sign in.</p>
+        <p>That is all. The website has <strong>no advertising, analytics, or tracking cookies</strong>, and no outside company tracks what you do on it. The lettering comes from the Boost Rx website itself, and lesson videos play from the website's own private storage. Because these cookies are needed for signing in, there is nothing to turn on or off. If your browser blocks all cookies, you won&#39;t be able to sign in.</p>
 
         <h2>Keeping it safe</h2>
-        <p>The website uses an encrypted connection, runs on servers managed by Brown University Health, and keeps a record of every time study staff view or download information. That record and the edit history cannot be changed or deleted, even by the website itself. The database is backed up every night. Each backup is encrypted and kept on the server for 30 days; copies stored elsewhere follow Brown University Health&#39;s backup policy.</p>
+        <p>The website uses an encrypted connection (HTTPS). It is hosted by Vercel, and your information is kept in a separate database that is encrypted while stored. Both companies work under agreements with Brown University Health that require them to protect health information. The website keeps a record of every time study staff view or download information, and that record and the edit history cannot be changed or deleted, even by the website itself. The database company keeps encrypted backups so information can be restored if something goes wrong. When the study ends, the study team downloads the study data and the website and its database are deleted.</p>
 
         <h2>Questions</h2>
         <p>Please email the study team. You can stop taking part in the study at any time, as described in your consent form.</p>
@@ -1207,7 +1207,7 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
     const back = `<p style="margin:0"><button class="linkish back" data-k="psum-back" data-act="psum-back">${I.left} Participant Dashboard</button></p>`;
     if (!viewOnly()) return `${back}<p class="note">Your 14-week summary opens after your program ends, on ${fmt(ME.start + 98 * DAY, { weekday: 'long', month: 'long', day: 'numeric' })}. It will show how your whole program went.</p>`;
     const s = programSummary(ME), dash = '–';
-    const food = (label, v, goal) => { const met = v !== null && v >= goal; return `<div class="mstat${met ? ' met' : ''}"><span>${label}</span><b>${v ?? dash}<small> / ${goal}</small></b>${met ? '<span class="tag ok">Goal met</span>' : ''}</div>`; };
+    const food = (label, v, goal) => { const met = v !== null && v >= goal; return `<div class="mstat${met ? ' met' : ''}"><span>${label}</span><b>${v ?? dash}<small> / ${goal}</small></b>${met ? '<span class="tag ok">Overall goal met</span>' : ''}</div>`; };
     return `${back}
     <p class="hint">Weeks 1 to 14, ${fmt(ME.start, { month: 'short', day: 'numeric' })} to ${fmt(programLastDay(), { month: 'short', day: 'numeric' })}.</p>
     <section class="section"><div class="section-head"><h2>How the program went</h2></div>
@@ -1436,7 +1436,7 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
       <section class="group pad" style="max-width:520px;gap:16px"><h2>Change the access length</h2>
         ${S.admin.accessMsg ? `<p class="ok-msg" role="status">${S.admin.accessMsg}</p>` : ''}
         <form id="access-form" novalidate style="display:grid;gap:16px">
-          ${f('ac-weeks', 'Access length in weeks', 'number', weeks, `${ACCESS_WEEKS.min} to ${ACCESS_WEEKS.max}. ${ACCESS_WEEKS.min} ends access when the program ends; each week past ${ACCESS_WEEKS.min} is a view-only week. Applies right away to everyone without their own length, including people signed in now.`)}
+          ${f('ac-weeks', 'Access length in weeks', 'number', weeks, `${ACCESS_WEEKS.min} to ${ACCESS_WEEKS.max}. ${ACCESS_WEEKS.min} gives one view-only week after the 14-week program, to see their 14-week summary; each extra week adds another. Applies right away to everyone without their own length, including people signed in now.`)}
           ${f('ac-confirm', 'Confirm (only if asked)', 'text', '', "Only needed when a shorter length would end access today for someone. If that happens, you'll be told here what to type.")}
           <button class="btn" type="submit" style="justify-self:start" data-k="ac-go">Save access length</button></form></section>`;
   }
@@ -1781,7 +1781,7 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
     const wkOf = (p, t) => Math.floor((t - p.start) / DAY / 7) + 1;
     const participants = { title: 'Participants', desc: 'One row per participant.', cols: [
       ['study_id', 'text', "Study ID (also the participant's username)"], ['start_date', 'date', 'Program day 1'],
-      ['end_date', 'date', 'Last program day (day 98). Access ends the next day.'], ['current_week', 'text', 'Program week today', 'NS = not started, 1 to 14, C = complete'],
+      ['end_date', 'date', 'Last program day (day 98). View-only weeks follow until access_last_day.'], ['current_week', 'text', 'Program week today', 'NS = not started, 1 to 14, C = complete'],
       ['baseline_mvpa_min', 'number', 'Self-reported average weekly MVPA minutes before the program'], ['starting_mvpa_goal', 'number', 'Weeks 1-2 MVPA goal: 100 if baseline under 100, otherwise 125'],
       ['days_logged', 'number', `Program days logged so far (a logged day has ${LOGGED_DAY})`], ['days_with_any_entry', 'number', 'Program days with any entry at all so far (side effects alone count here)'], ['last_logged', 'date', "Most recent program day with any entry (the day the entry is for, in the participant's own time zone). Blank = nothing logged."],
       ['access_ended', 'date', 'Date an admin ended access early (for example, withdrew). Blank = access not ended. Every tab stops at this day.'], ['access_end_reason', 'text', 'Reason the admin entered when ending access'],
@@ -2255,7 +2255,7 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
   const fileOk = f => f === null || isObj(f) && isStr(200)(f.name) && (f.sample === true || orNull(isNum)(f.bytes) && typeof f.path === 'string' && /^files\/[\w.-]{1,120}$/.test(f.path));
   const LESSON_SPEC = { id: x => Number.isInteger(x), n: x => Number.isInteger(x) && x >= 1 && x <= 14, title: orNull(isStr(120)), updated: orNull(isNum), video: fileOk, captions: fileOk, handout: fileOk };
   function savedFits(d) {
-    if (!isObj(d) || !isNum(d.today) || !Number.isInteger(d.accessWeeks) || d.accessWeeks < ACCESS_WEEKS.min || d.accessWeeks > ACCESS_WEEKS.max) return false;
+    if (!isObj(d) || !isNum(d.today) || !Number.isInteger(d.accessWeeks) || d.accessWeeks < 14 || d.accessWeeks > ACCESS_WEEKS.max) return false; // 14 was allowed before Dec 2026
     if (!arrOf(fits(PERSON_SPEC))(d.people) || !arrOf(fits(ADMIN_SPEC))(d.admins) || !d.admins.length || !arrOf(fits(LESSON_SPEC))(d.lessons)) return false;
     const ids = d.people.map(p => p.id), each = (o, f) => o === undefined || isObj(o) && ids.every(id => o[id] === undefined || f(o[id]));
     return new Set(ids).size === ids.length && PEOPLE.every(p => ids.includes(p.id))
@@ -2271,7 +2271,7 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
     // Dates by collection: start, ended, closedAt (UTC midnights); days keyed by UTC midnight; dose dates ("2026-11-19");
     // lesson views opened (date-times); message times; lesson "updated" days. The sample end reason
     // ("Withdrew 11/14") follows its end date.
-    const people = d.people.map(p => ({ ...pick(p, PERSON_SPEC), start: p.start + shift, ended: at(p.ended), closedAt: at(p.closedAt),
+    const people = d.people.map(p => ({ ...pick(p, PERSON_SPEC), accessOwn: p.accessOwn === null ? null : Math.max(ACCESS_WEEKS.min, p.accessOwn), start: p.start + shift, ended: at(p.ended), closedAt: at(p.closedAt),
       reason: typeof p.ended === 'number' && p.reason === withdrew(p.ended) ? withdrew(p.ended + shift) : p.reason }));
     const per = (o, f) => Object.fromEntries(people.map(p => [p.id, (o?.[p.id] || []).map(f)]));
     const day = x => ({ ...pick(x, DAY_SPEC), meals: x.meals.map(m => pick(m, MEAL_SPEC)), sym: Object.fromEntries(Object.entries(x.sym)), acts: [...x.acts] });
@@ -2284,7 +2284,7 @@ table.data.month td.met { color: var(--success); font-weight: 700; }
     people.forEach(q => { const p = PEOPLE.find(x => x.id === q.id); if (p) Object.assign(p, q); else S.admin.added.push(q); });
     people.forEach(({ id }) => { pdays[id] = days[id]; pmeds[id] = { doses: doses[id] }; plessons[id] = views[id]; pmsgs[id] = msgs[id]; });
     mealSeq = seq.reduce((a, n) => Math.max(a, n), 0) + 1;
-    STUDY.accessWeeks = d.accessWeeks; S.admin.admins = d.admins.map(a => pick(a, ADMIN_SPEC));
+    STUDY.accessWeeks = Math.max(ACCESS_WEEKS.min, d.accessWeeks); S.admin.admins = d.admins.map(a => pick(a, ADMIN_SPEC));
     for (const [l, s] of saved) {
       Object.assign(l, { n: s.n, title: s.title ?? null }); if (typeof s.updated === 'number') l.updated = s.updated + shift;
       for (const k of FILE_KINDS) {
